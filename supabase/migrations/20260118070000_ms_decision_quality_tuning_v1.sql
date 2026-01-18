@@ -1,6 +1,6 @@
 -- ============================================================================
 -- File: supabase/migrations/20260118070000_ms_decision_quality_tuning_v1.sql
--- Version: 20260118-10-decision-quality-tuning-v1
+-- Version: 20260118-10-decision-quality-tuning-v1 (fixed: view column types)
 -- Project: Mercy Signal
 -- Purpose:
 --   Decision-quality tuning (v1):
@@ -10,6 +10,8 @@
 -- Notes:
 --   - Does NOT change v_production_decisions base status in this migration.
 --   - Rebuilds v_production_decisions_explain to consume v_production_decisions.
+--   - IMPORTANT: preserve existing view column TYPES (domain enums) to avoid
+--     "cannot change data type of view column" errors.
 -- ============================================================================
 
 begin;
@@ -27,26 +29,16 @@ immutable
 as $$
   select
     case
-      -- No 7d evidence -> stable
       when coalesce(prod_issues_7d, 0) < 3 then 'stable'
-
-      -- If last 24h is zero, do NOT call worsening.
       when coalesce(prod_issues_24h, 0) = 0 then 'improving'
-
       else
-        -- rate_24h = issues_24h / 1 day
-        -- rate_7d  = issues_7d / 7 days
-        -- worsening if 24h rate >= 1.5x baseline and we have at least 2 events in 24h
         case
           when (prod_issues_24h::numeric) >= (prod_issues_7d::numeric / 7.0) * 1.5
                and prod_issues_24h >= 2
           then 'worsening'
-
-          -- improving if 24h rate <= 0.5x baseline AND baseline is meaningful
           when (prod_issues_24h::numeric) <= (prod_issues_7d::numeric / 7.0) * 0.5
                and prod_issues_7d >= 5
           then 'improving'
-
           else 'stable'
         end
     end;
@@ -66,7 +58,6 @@ immutable
 as $$
   select
     case
-      -- If we have no recent timestamp, be conservative.
       when minutes_since_last_prod_issue is null then
         case
           when coalesce(prod_issues_7d, 0) >= 10 then 'medium'
@@ -74,7 +65,6 @@ as $$
           else 'low'
         end
 
-      -- Very recent signals can be high confidence even with smaller volume
       when minutes_since_last_prod_issue <= 120 then
         case
           when coalesce(prod_issues_24h, 0) >= 3 then 'high'
@@ -83,7 +73,6 @@ as $$
           else 'low'
         end
 
-      -- Moderately recent (<= 24h)
       when minutes_since_last_prod_issue <= 1440 then
         case
           when coalesce(prod_issues_7d, 0) >= 10 then 'high'
@@ -92,7 +81,6 @@ as $$
           else 'low'
         end
 
-      -- Stale (>24h): never high confidence (matches your sample ~48h+)
       else
         case
           when coalesce(prod_issues_7d, 0) >= 10 then 'medium'
@@ -103,7 +91,7 @@ as $$
 $$;
 
 -- ----------------------------------------------------------------------------
--- Reason code scaffold (deterministic; explain why we classified what we did)
+-- Reason code scaffold (deterministic)
 -- ----------------------------------------------------------------------------
 create or replace function public.ms_calc_status_reason_code(
   production_status text,
@@ -119,7 +107,9 @@ as $$
   select
     case
       when coalesce(prod_issues_7d,0) = 0 then 'OK_NO_ISSUES_7D'
-      when coalesce(prod_issues_24h,0) = 0 and minutes_since_last_prod_issue is not null and minutes_since_last_prod_issue > 1440
+      when coalesce(prod_issues_24h,0) = 0
+        and minutes_since_last_prod_issue is not null
+        and minutes_since_last_prod_issue > 1440
         then 'STALE_NO_24H_ACTIVITY'
 
       when production_status = 'incident' then
@@ -145,7 +135,7 @@ as $$
 $$;
 
 -- ----------------------------------------------------------------------------
--- Rebuild explain view (consumes base view; keeps your base contract intact)
+-- Rebuild explain view (preserve domain column types!)
 -- ----------------------------------------------------------------------------
 create or replace view public.v_production_decisions_explain as
 select
@@ -159,17 +149,16 @@ select
   b.suggested_action_code,
   b.suggested_action_text,
 
-  -- tuned explain fields
-  public.ms_calc_trend_24h_vs_7d(b.prod_issues_24h, b.prod_issues_7d) as trend_24h_vs_7d,
-  public.ms_calc_confidence(b.prod_issues_24h, b.prod_issues_7d, b.minutes_since_last_prod_issue) as confidence,
+  -- ✅ cast to existing domain types to avoid view type changes
+  public.ms_calc_trend_24h_vs_7d(b.prod_issues_24h, b.prod_issues_7d)::public.ms_trend_label_domain as trend_24h_vs_7d,
+  public.ms_calc_confidence(b.prod_issues_24h, b.prod_issues_7d, b.minutes_since_last_prod_issue)::public.ms_confidence_label_domain as confidence,
 
-  -- keep existing severity label behavior deterministic (fallback compatible with UI)
   case
     when b.severity_score_7d >= 200 then 'High'
     when b.severity_score_7d >= 80 then 'Medium'
     when b.severity_score_7d > 0 then 'Low'
     else 'None'
-  end as severity_label,
+  end::public.ms_severity_label_domain as severity_label,
 
   public.ms_calc_status_reason_code(
     b.production_status::text,
@@ -177,7 +166,7 @@ select
     b.prod_issues_7d,
     b.minutes_since_last_prod_issue,
     b.severity_score_7d
-  ) as status_reason_code
+  )::public.ms_status_reason_code_domain as status_reason_code
 
 from public.v_production_decisions b;
 
