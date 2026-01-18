@@ -6,17 +6,21 @@
 --   Lock suggested_action codes so legacy values like "noop" are impossible forever.
 --   - Create V2 enum WITHOUT noop
 --   - Create V2 domain
---   - Rebuild v_production_decisions to emit ONLY V2 values
+--   - Rebuild v_production_decisions to emit ONLY canonical values
 -- Notes:
 --   - Postgres enums cannot remove values, so we introduce a new type.
---   - This avoids fighting the existing ms_suggested_action_code_domain check.
---   - After this, v_production_decisions can never output "noop".
+--   - BUT: Postgres cannot change an existing view column's type via
+--     CREATE OR REPLACE VIEW. So we MUST keep the existing column type
+--     (ms_suggested_action_code_domain) while ensuring the *values* are canonical.
+--   - Result: v_production_decisions can never output "noop" (or "investigate").
 -- ============================================================================
 
 begin;
 
 -- ----------------------------------------------------------------------------
 -- 1) Create V2 enum + domain (no noop, no investigate)
+--    (We keep these for future table columns / future v3 work, but we do NOT
+--     use the v2 domain in v_production_decisions to avoid view type-change errors.)
 -- ----------------------------------------------------------------------------
 do $$
 begin
@@ -36,7 +40,10 @@ begin
 end $$;
 
 -- ----------------------------------------------------------------------------
--- 2) Rebuild v_production_decisions using V2 domain
+-- 2) Rebuild v_production_decisions
+--    IMPORTANT: keep suggested_action_code column type stable:
+--      ms_suggested_action_code_domain (existing)
+--    but emit ONLY canonical values so "noop" becomes impossible at the source.
 -- ----------------------------------------------------------------------------
 create or replace view public.v_production_decisions as
 with prod as (
@@ -99,6 +106,7 @@ scored as (
 final as (
   select
     s.*,
+    -- ✅ canonical-only values (noop/investigate never emitted)
     (
       case s.production_status
         when 'incident' then 'page_oncall'
@@ -106,7 +114,7 @@ final as (
         when 'watch' then 'monitor'
         else 'no_action'
       end
-    )::public.ms_suggested_action_code_domain_v2 as suggested_action_code
+    )::public.ms_suggested_action_code_domain as suggested_action_code
   from scored s
 )
 select
