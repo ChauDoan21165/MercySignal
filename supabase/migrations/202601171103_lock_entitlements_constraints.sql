@@ -1,2 +1,2 @@
--- Applied on remote.
--- Entitlement locking constraints already enforced.
+-- Placeholder to satisfy Supabase CLI migration history.
+-- Applied on remote as version=202601171103 name=lock_entitlements_constraints

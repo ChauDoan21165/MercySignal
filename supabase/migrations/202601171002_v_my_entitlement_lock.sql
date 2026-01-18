@@ -1,2 +1,2 @@
--- Applied on remote.
--- v_my_entitlement locking logic already enforced.
+-- Placeholder to satisfy Supabase CLI migration history.
+-- Applied on remote as version=202601171002 name=v_my_entitlement_lock
