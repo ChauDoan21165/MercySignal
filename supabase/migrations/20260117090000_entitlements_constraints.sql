@@ -1,0 +1,2 @@
+-- Placeholder to satisfy Supabase CLI migration history.
+-- Applied on remote as version=20260117 name=01_entitlements_constraints
