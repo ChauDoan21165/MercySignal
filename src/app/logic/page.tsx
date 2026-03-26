@@ -214,13 +214,13 @@ export default async function LogicChangelogPage() {
           <table className="w-full text-left text-sm">
             <thead className="bg-neutral-950/40 text-xs uppercase text-neutral-400">
               <tr>
-                <th className="px-4 py-3">Version</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Active</th>
-                <th className="px-4 py-3">Deploys</th>
-                <th className="px-4 py-3">Created</th>
-                <th className="px-4 py-3">First deployed</th>
-                <th className="px-4 py-3">Last deployed</th>
+                <th scope="col" className="px-4 py-3">Version</th>
+                <th scope="col" className="px-4 py-3">Status</th>
+                <th scope="col" className="px-4 py-3">Active</th>
+                <th scope="col" className="px-4 py-3">Deploys</th>
+                <th scope="col" className="px-4 py-3">Created</th>
+                <th scope="col" className="px-4 py-3">First deployed</th>
+                <th scope="col" className="px-4 py-3">Last deployed</th>
               </tr>
             </thead>
 
