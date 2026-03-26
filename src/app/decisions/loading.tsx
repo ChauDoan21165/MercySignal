@@ -15,6 +15,7 @@ export default function LoadingDecisions() {
             <div
               key={i}
               className="rounded-2xl border border-neutral-800 bg-neutral-900/40 p-4"
+              aria-hidden="true"
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="w-full">
