@@ -109,6 +109,7 @@ export default async function MonitoringSnapshotsPage() {
                   <td className="px-3 py-3">
                     <Link
                       href={`/monitoring/snapshots/${r.id}`}
+                      aria-label={`View snapshot ${r.id}`}
                       className="font-mono text-neutral-200 hover:underline"
                     >
                       {r.id}
