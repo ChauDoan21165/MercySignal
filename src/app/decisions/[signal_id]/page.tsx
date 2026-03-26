@@ -13,7 +13,6 @@
 //   - Dark layout compatible: all text/background/border classes use neutral-*.
 // ============================================================================
 
-import React from "react";
 import Link from "next/link";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
