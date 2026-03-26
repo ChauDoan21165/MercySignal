@@ -167,4 +167,3 @@ The freshest repo-level docs are currently:
 - `docs/PROJECT_MEMORY.md`
 
 Treat those as a better description of current reality than older boilerplate or broad aspirational roadmap text.
-
