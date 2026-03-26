@@ -11,7 +11,6 @@
 //   - Safe under RLS: shows demo rows + debug hint if blocked/missing
 // ============================================================================
 
-import React from "react";
 import Link from "next/link";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
