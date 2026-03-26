@@ -12,7 +12,6 @@
 //   - RLS may block access; shows a simple banner when empty.
 // ============================================================================
 
-import React from "react";
 import Link from "next/link";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
