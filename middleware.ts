@@ -3,12 +3,12 @@
 // File: middleware.ts
 // Purpose:
 //   - Keep Supabase auth session fresh (cookie refresh happens here).
-//   - Guard /dashboard and /decisions routes (requires signed-in user).
+//   - Guard /decisions routes (requires signed-in user).
 //   - Prevent signed-in users from staying on /login.
 // Notes:
 //   - Middleware is allowed to set cookies.
 //   - Server Components must be cookie read-only.
-//   - Runs on /dashboard, /login, and /decisions so RLS pages stay authenticated.
+//   - Runs on /login and /decisions so RLS pages stay authenticated.
 
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
@@ -44,9 +44,9 @@ export async function middleware(req: NextRequest) {
 
   const path = req.nextUrl.pathname;
 
-  const isProtected = path.startsWith("/dashboard") || path.startsWith("/decisions");
+  const isProtected = path.startsWith("/decisions");
 
-  // Protect dashboard + decisions
+  // Protect decisions
   if (isProtected && !user) {
     const redirectUrl = req.nextUrl.clone();
     redirectUrl.pathname = "/login";
@@ -71,5 +71,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/login", "/decisions/:path*"],
+  matcher: ["/login", "/decisions/:path*"],
 };
