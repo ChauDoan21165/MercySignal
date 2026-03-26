@@ -12,7 +12,7 @@
 
 "use client";
 
-import React from "react";
+import { useState, useRef, useEffect } from "react";
 
 type SnapshotResult = { ok: boolean; message: string };
 
@@ -24,10 +24,10 @@ type Props = {
 type Status = { kind: "idle" | "working" | "ok" | "error"; message?: string };
 
 export default function SnapshotButtonClient({ enabled, onTakeSnapshot }: Props) {
-  const [status, setStatus] = React.useState<Status>({ kind: "idle" });
-  const clearTimerRef = React.useRef<number | null>(null);
+  const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const clearTimerRef = useRef<number | null>(null);
 
-  React.useEffect(() => {
+  useEffect(() => {
     return () => {
       if (clearTimerRef.current) window.clearTimeout(clearTimerRef.current);
     };
