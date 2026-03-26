@@ -68,6 +68,15 @@ next-env.d.ts
 Users/
 app__old/
 dashboard/
+.openclaw/
+memory/
+AGENTS.md
+HEARTBEAT.md
+IDENTITY.md
+SOUL.md
+TOOLS.md
+USER.md
+echo
 
 # -------------------------------------------------
 # Backups / experiments
