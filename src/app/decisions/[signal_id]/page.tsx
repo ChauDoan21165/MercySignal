@@ -146,7 +146,6 @@ function confidencePill(label: ConfidenceLabel) {
 }
 
 async function trySelect<T>(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   supabase: any,
   tableOrView: string,
   select: string,
@@ -171,7 +170,6 @@ async function trySelect<T>(
 }
 
 async function fetchDecisionForSignal(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   supabase: any,
   signalId: string
 ): Promise<{
@@ -239,7 +237,6 @@ async function fetchDecisionForSignal(
 }
 
 async function fetchEvidence(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   supabase: any,
   signalId: string
 ): Promise<{ rows: EvidenceRow[]; ok: boolean; accessHint: string }> {
