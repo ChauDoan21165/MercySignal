@@ -39,8 +39,8 @@ type RpcSnapshotResult =
   | null
   | undefined;
 
-function normalizeRpcResult(data: any): { ok: boolean; message: string; created_at?: string | null; logic_version_id?: string | null } {
-  const row: RpcSnapshotResult = Array.isArray(data) ? data[0] : data;
+function normalizeRpcResult(data: unknown): { ok: boolean; message: string; created_at?: string | null; logic_version_id?: string | null } {
+  const row = (Array.isArray(data) ? (data as unknown[])[0] : data) as RpcSnapshotResult;
 
   const ok = row?.ok;
   const message = row?.message;
@@ -83,7 +83,9 @@ export async function createDeploySnapshot(
     return r.ok
       ? okState(r.message, { created_at: r.created_at ?? null, logic_version_id: r.logic_version_id ?? null })
       : errState(r.message);
-  } catch (e: any) {
-    return errState(`Snapshot failed: ${e?.message ?? "unknown error"}`);
+  } catch (err) {
+    const e = err as unknown;
+    const msg = typeof (e as { message?: unknown })?.message === "string" ? (e as { message: string }).message : "unknown error";
+    return errState(`Snapshot failed: ${msg}`);
   }
 }
