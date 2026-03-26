@@ -41,9 +41,11 @@ function parseCookieHeader(cookieHeader: string | null): Array<{ name: string; v
 async function getCookieSnapshot(): Promise<Array<{ name: string; value: string }>> {
   // 1) Prefer cookies().getAll() if present
   try {
-    const store: any = await cookies();
-    if (store && typeof store.getAll === "function") {
-      return store.getAll().map((c: any) => ({ name: c.name, value: c.value }));
+    const store = await cookies();
+    // guard for shapes where cookies() returns an object with getAll()
+    if (store && typeof (store as { getAll?: unknown }).getAll === "function") {
+      const all = (store as { getAll: () => Array<{ name: string; value: string }> }).getAll();
+      return all.map((c) => ({ name: c.name, value: c.value }));
     }
   } catch {
     // ignore and fall back
@@ -51,8 +53,8 @@ async function getCookieSnapshot(): Promise<Array<{ name: string; value: string 
 
   // 2) Fallback: parse Cookie header
   try {
-    const h: any = await headers();
-    const cookieHeader = typeof h?.get === "function" ? (h.get("cookie") as string | null) : null;
+    const h = await headers();
+    const cookieHeader = typeof (h as { get?: unknown })?.get === "function" ? (h as { get: (k: string) => string | null }).get("cookie") : null;
     return parseCookieHeader(cookieHeader);
   } catch {
     return [];
