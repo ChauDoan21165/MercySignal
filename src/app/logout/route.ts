@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 
-export async function POST(request: Request) {
+async function signOutAndRedirect(request: Request) {
   const url = new URL(request.url);
   const cookieStore = await cookies();
   const response = NextResponse.redirect(new URL("/login", url.origin));
@@ -26,4 +26,12 @@ export async function POST(request: Request) {
 
   await supabase.auth.signOut();
   return response;
+}
+
+export async function GET(request: Request) {
+  return signOutAndRedirect(request);
+}
+
+export async function POST(request: Request) {
+  return signOutAndRedirect(request);
 }
