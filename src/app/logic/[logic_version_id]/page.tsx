@@ -12,10 +12,9 @@
 //   - Uses v_ms_logic_version_changelog
 // ============================================================================
 
-import React from "react";
 import Link from "next/link";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { fetchSnapshotHealth } from "@/lib/snapshot/health";
+import { fetchSnapshotHealth } from "@/lib/snapshot/health";;
 
 type SnapshotRow = {
   logic_version_id: string;
