@@ -8,7 +8,7 @@
 //   - Auth failures are real failures (no defensive banners)
 // ============================================================================
 
-import React from "react";
+import type { ReactNode } from "react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 type MyEntitlementRow = {
@@ -48,7 +48,7 @@ function UpgradeRequired() {
 export default async function DecisionsLayout({
   children,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   // 1) Create ONE server client
   const supabase = await createSupabaseServerClient();
