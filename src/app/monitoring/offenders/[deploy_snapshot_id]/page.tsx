@@ -12,9 +12,8 @@
 //   - RLS may block access; shows a simple banner when empty.
 // ============================================================================
 
-import React from "react";
 import Link from "next/link";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";;
 
 type SnapshotHealthRow = {
   active_logic_version_id: string | null;
