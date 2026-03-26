@@ -426,10 +426,10 @@ export default async function MonitoringPage() {
             <table className="w-full text-sm">
               <thead className="text-xs text-neutral-400">
                 <tr>
-                  <th className="px-2 py-2 text-left">signal</th>
-                  <th className="px-2 py-2 text-right">status flips</th>
-                  <th className="px-2 py-2 text-right">action flips</th>
-                  <th className="px-2 py-2 text-right">sev volatility</th>
+                  <th scope="col" className="px-2 py-2 text-left">signal</th>
+                  <th scope="col" className="px-2 py-2 text-right">status flips</th>
+                  <th scope="col" className="px-2 py-2 text-right">action flips</th>
+                  <th scope="col" className="px-2 py-2 text-right">sev volatility</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-800">
@@ -472,10 +472,10 @@ export default async function MonitoringPage() {
             <table className="w-full text-sm">
               <thead className="text-xs text-neutral-400">
                 <tr>
-                  <th className="px-2 py-2 text-left">signal</th>
-                  <th className="px-2 py-2 text-right">status flips</th>
-                  <th className="px-2 py-2 text-right">action flips</th>
-                  <th className="px-2 py-2 text-right">sev volatility</th>
+                  <th scope="col" className="px-2 py-2 text-left">signal</th>
+                  <th scope="col" className="px-2 py-2 text-right">status flips</th>
+                  <th scope="col" className="px-2 py-2 text-right">action flips</th>
+                  <th scope="col" className="px-2 py-2 text-right">sev volatility</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-800">
