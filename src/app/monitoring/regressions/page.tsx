@@ -13,7 +13,6 @@
 //   - If RLS blocks or view missing, shows an explicit banner.
 // ============================================================================
 
-import React from "react";
 import Link from "next/link";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
