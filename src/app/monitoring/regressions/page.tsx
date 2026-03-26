@@ -189,15 +189,15 @@ export default async function MonitoringRegressionsPage() {
         <table className="w-full text-sm">
           <thead className="text-xs text-neutral-400">
             <tr className="border-b border-neutral-800">
-              <th className="px-3 py-3 text-left">state</th>
-              <th className="px-3 py-3 text-left">snapshot</th>
-              <th className="px-3 py-3 text-left">prev</th>
-              <th className="px-3 py-3 text-left">logic</th>
-              <th className="px-3 py-3 text-right">Δ incidents</th>
-              <th className="px-3 py-3 text-right">Δ attention</th>
-              <th className="px-3 py-3 text-right">Δ avg sev</th>
-              <th className="px-3 py-3 text-right">Δ conf low</th>
-              <th className="px-3 py-3 text-left">time</th>
+              <th scope="col" className="px-3 py-3 text-left">state</th>
+              <th scope="col" className="px-3 py-3 text-left">snapshot</th>
+              <th scope="col" className="px-3 py-3 text-left">prev</th>
+              <th scope="col" className="px-3 py-3 text-left">logic</th>
+              <th scope="col" className="px-3 py-3 text-right">Δ incidents</th>
+              <th scope="col" className="px-3 py-3 text-right">Δ attention</th>
+              <th scope="col" className="px-3 py-3 text-right">Δ avg sev</th>
+              <th scope="col" className="px-3 py-3 text-right">Δ conf low</th>
+              <th scope="col" className="px-3 py-3 text-left">time</th>
             </tr>
           </thead>
 
