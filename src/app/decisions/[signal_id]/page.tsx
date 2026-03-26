@@ -146,7 +146,7 @@ function confidencePill(label: ConfidenceLabel) {
 }
 
 async function trySelect<T>(
-  supabase: any,
+  supabase: unknown,
   tableOrView: string,
   select: string,
   opts?: {
@@ -156,7 +156,8 @@ async function trySelect<T>(
   }
 ): Promise<{ data: T[]; ok: boolean; errorHint?: string }> {
   try {
-    let q = supabase.from(tableOrView).select(select);
+    const sb = supabase as { from: (name: string) => { select: (s: string) => any } };
+    let q = sb.from(tableOrView).select(select);
     if (opts?.eq) q = q.eq(opts.eq.column, opts.eq.value);
     if (opts?.order) q = q.order(opts.order.column, { ascending: opts.order.ascending ?? false });
     if (opts?.limit != null) q = q.limit(opts.limit);
@@ -170,7 +171,7 @@ async function trySelect<T>(
 }
 
 async function fetchDecisionForSignal(
-  supabase: any,
+  supabase: unknown,
   signalId: string
 ): Promise<{
   row: DecisionRow | null;
@@ -237,7 +238,7 @@ async function fetchDecisionForSignal(
 }
 
 async function fetchEvidence(
-  supabase: any,
+  supabase: unknown,
   signalId: string
 ): Promise<{ rows: EvidenceRow[]; ok: boolean; accessHint: string }> {
   const res = await trySelect<EvidenceRow>(
