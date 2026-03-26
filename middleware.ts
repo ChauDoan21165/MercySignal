@@ -60,7 +60,7 @@ export async function middleware(req: NextRequest) {
   // If already signed in, redirect away from /login
   if (path === "/login" && user) {
     const redirectUrl = req.nextUrl.clone();
-    redirectUrl.pathname = "/dashboard/signals";
+    redirectUrl.pathname = "/decisions";
 
     const redirectRes = NextResponse.redirect(redirectUrl);
     res.cookies.getAll().forEach((c) => redirectRes.cookies.set(c.name, c.value));
