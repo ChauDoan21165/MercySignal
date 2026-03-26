@@ -12,6 +12,8 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
+export const runtime = "nodejs";
+
 function safeNextPath(next: string | null): string {
   if (!next) return "/decisions";
   if (!next.startsWith("/")) return "/decisions";
