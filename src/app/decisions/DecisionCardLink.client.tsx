@@ -1,16 +1,16 @@
 "use client";
 
-import React from "react";
 import Link from "next/link";
+import { useState, type ReactNode } from "react";
 
 export default function DecisionCardLink({
   href,
   children,
 }: {
   href: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
-  const [pressed, setPressed] = React.useState(false);
+  const [pressed, setPressed] = useState(false);
 
   return (
     <Link
