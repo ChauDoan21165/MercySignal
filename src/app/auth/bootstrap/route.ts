@@ -12,6 +12,8 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
+export const runtime = "nodejs";
+
 export async function GET(request: Request) {
   await createSupabaseServerClient();
   return NextResponse.redirect(new URL("/decisions", request.url));
