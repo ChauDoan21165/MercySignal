@@ -1,17 +1,55 @@
+// ============================================================================
+// File: src/app/auth/callback/route.ts
+// Project: Mercy Signal
+// Purpose:
+//   - OAuth callback: exchange code -> Supabase session -> set cookies -> redirect
+// Notes:
+//   - MUST set cookies on the NextResponse (response cookies) so browser receives them
+//   - Avoids cookies() store edge-cases by reading from request headers
+//   - runtime=nodejs avoids edge cookie quirks
+// ============================================================================
+
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 
-export async function GET(request: Request) {
-  const url = new URL(request.url);
+export const runtime = "nodejs";
+
+function safeNextPath(next: string | null): string {
+  // Only allow relative paths to avoid open-redirects.
+  if (!next) return "/decisions";
+  if (!next.startsWith("/")) return "/decisions";
+  if (next.startsWith("//")) return "/decisions";
+  return next;
+}
+
+function parseCookieHeader(cookieHeader: string | null): { name: string; value: string }[] {
+  if (!cookieHeader) return [];
+  return cookieHeader
+    .split(";")
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map((kv) => {
+      const idx = kv.indexOf("=");
+      if (idx === -1) return { name: kv, value: "" };
+      return { name: kv.slice(0, idx), value: kv.slice(idx + 1) };
+    });
+}
+
+export async function GET(req: Request) {
+  const url = new URL(req.url);
   const code = url.searchParams.get("code");
+  const next = safeNextPath(url.searchParams.get("next"));
 
   if (!code) {
-    return NextResponse.redirect(new URL("/login?error=no_code", url.origin));
+    return NextResponse.redirect(new URL(`/auth/error?reason=missing_code`, url.origin));
   }
 
-  const cookieStore = await cookies();
-  const response = NextResponse.redirect(new URL("/decisions", url.origin));
+  // Create the response FIRST, so we can attach Set-Cookie to it.
+  const redirectUrl = new URL(next, url.origin);
+  const res = NextResponse.redirect(redirectUrl);
+
+  // Read incoming cookies from request headers (most compatible)
+  const incoming = parseCookieHeader(req.headers.get("cookie"));
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -19,12 +57,14 @@ export async function GET(request: Request) {
     {
       cookies: {
         getAll() {
-          return cookieStore.getAll();
+          // @supabase/ssr expects an array of { name, value }
+          return incoming;
         },
         setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value, options }) => {
-            response.cookies.set(name, value, options);
-          });
+          // IMPORTANT: set cookies on the RESPONSE so the browser receives them
+          for (const c of cookiesToSet) {
+            res.cookies.set(c.name, c.value, c.options);
+          }
         },
       },
     }
@@ -33,10 +73,15 @@ export async function GET(request: Request) {
   const { error } = await supabase.auth.exchangeCodeForSession(code);
 
   if (error) {
-    return NextResponse.redirect(
-      new URL(`/login?error=${encodeURIComponent(error.message)}`, url.origin)
-    );
+    // Surface the real reason in your terminal logs (do not leak to user)
+    console.error("[auth/callback] exchangeCodeForSession failed:", {
+      message: error.message,
+      name: (error as any).name,
+      status: (error as any).status,
+    });
+
+    return NextResponse.redirect(new URL(`/auth/error?reason=exchange_failed`, url.origin));
   }
 
-  return response;
+  return res;
 }
