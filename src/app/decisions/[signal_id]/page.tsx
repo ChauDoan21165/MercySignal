@@ -377,6 +377,7 @@ export default async function DecisionDetailPage({
         <div className="flex items-center gap-3">
           <Link
             href="/decisions"
+            aria-label="Back to decisions"
             className="rounded-xl border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm text-neutral-100 hover:bg-neutral-800"
           >
             ← Back
