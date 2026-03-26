@@ -9,7 +9,6 @@
 //   - Intentionally minimal (logic lives elsewhere)
 // ============================================================================
 
-import React from "react";
 
 type ProductionStatus = "incident" | "investigate" | "watch" | "ok";
 
