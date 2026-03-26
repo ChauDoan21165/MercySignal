@@ -60,11 +60,12 @@ export async function fetchMyEntitlement(): Promise<MyEntitlement> {
     // We treat ANY error as "safe fallback".
     if (error || !data) return FALLBACK;
 
+    const row = data as Record<string, unknown>;
     return {
-      plan_code: normalizePlanCode((data as any).plan_code),
-      status: normalizeStatus((data as any).status),
-      starts_at: typeof (data as any).starts_at === "string" ? (data as any).starts_at : null,
-      ends_at: typeof (data as any).ends_at === "string" ? (data as any).ends_at : null,
+      plan_code: normalizePlanCode(row.plan_code),
+      status: normalizeStatus(row.status),
+      starts_at: typeof row.starts_at === "string" ? row.starts_at : null,
+      ends_at: typeof row.ends_at === "string" ? row.ends_at : null,
     };
   } catch {
     return FALLBACK;
