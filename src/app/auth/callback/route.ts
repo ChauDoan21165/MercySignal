@@ -74,10 +74,14 @@ export async function GET(req: Request) {
 
   if (error) {
     // Surface the real reason in your terminal logs (do not leak to user)
+    const _err = error as unknown;
+    const safeName = typeof (_err as Record<string, unknown>).name === "string" ? (_err as Record<string, unknown>).name : undefined;
+    const safeStatus = typeof (_err as Record<string, unknown>).status === "string" ? (_err as Record<string, unknown>).status : undefined;
+
     console.error("[auth/callback] exchangeCodeForSession failed:", {
       message: error.message,
-      name: (error as any).name,
-      status: (error as any).status,
+      name: safeName,
+      status: safeStatus,
     });
 
     return NextResponse.redirect(new URL(`/auth/error?reason=exchange_failed`, url.origin));
