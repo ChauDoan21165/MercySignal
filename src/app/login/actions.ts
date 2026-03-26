@@ -23,7 +23,15 @@ export async function signInWithMagicLink(formData: FormData) {
   const supabase = await createSupabaseServerClient(); // ✅ IMPORTANT: await the client
 
   const h = await headers();
-  const origin = h.get("origin") ?? "http://localhost:3000";
+  const origin =
+    h.get("origin") ??
+    (() => {
+      const host = h.get("x-forwarded-host") ?? h.get("host");
+      if (!host) return "http://localhost:3000";
+
+      const proto = h.get("x-forwarded-proto") ?? (host.includes("localhost") ? "http" : "https");
+      return `${proto}://${host}`;
+    })();
 
   const { error } = await supabase.auth.signInWithOtp({
     email,
