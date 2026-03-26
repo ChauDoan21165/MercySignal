@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 
+export const runtime = "nodejs";
+
 async function signOutAndRedirect(request: Request) {
   const url = new URL(request.url);
   const cookieStore = await cookies();
