@@ -37,7 +37,7 @@ export default function DecisionCardLink({
       </div>
 
       {/* Small cue */}
-      <div className="mt-2 text-[11px] text-slate-400 opacity-0 transition group-hover:opacity-100">
+      <div className="mt-2 text-[11px] text-slate-400 opacity-0 transition group-hover:opacity-100" aria-hidden="true">
         Open detail →
       </div>
     </Link>
