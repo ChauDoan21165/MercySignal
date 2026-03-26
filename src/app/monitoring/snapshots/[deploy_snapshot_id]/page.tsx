@@ -15,9 +15,8 @@
 //       This page must work for ANY snapshot id.
 // ============================================================================
 
-import React from "react";
 import Link from "next/link";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";;
 
 type SnapshotRow = {
   id: number;
