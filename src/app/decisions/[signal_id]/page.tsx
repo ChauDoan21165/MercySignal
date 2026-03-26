@@ -521,7 +521,7 @@ export default async function DecisionDetailPage({
                   </div>
                 </div>
 
-                <div className="mt-2 text-[11px] text-neutral-500">
+                <div className="mt-2 text-[11px] text-neutral-500" aria-hidden="true">
                   id: <span className="font-mono">{e.id}</span>
                 </div>
               </div>
