@@ -1,12 +1,16 @@
 // src/app/decisions/loading.tsx
 export default function LoadingDecisions() {
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-50">
+    <div className="min-h-screen bg-neutral-950 text-neutral-50" aria-busy="true" aria-live="polite">
       <div className="mx-auto max-w-5xl px-4 py-6">
-        <div className="mb-4 h-7 w-64 animate-pulse rounded bg-neutral-800" />
-        <div className="mb-6 h-4 w-96 animate-pulse rounded bg-neutral-900" />
+        <p className="sr-only" role="status">
+          Loading decisions…
+        </p>
 
-        <div className="grid gap-3">
+        <div className="mb-4 h-7 w-64 animate-pulse rounded bg-neutral-800" aria-hidden="true" />
+        <div className="mb-6 h-4 w-96 animate-pulse rounded bg-neutral-900" aria-hidden="true" />
+
+        <div className="grid gap-3" aria-hidden="true">
           {Array.from({ length: 6 }).map((_, i) => (
             <div
               key={i}
