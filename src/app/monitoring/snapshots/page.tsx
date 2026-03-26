@@ -91,12 +91,12 @@ export default async function MonitoringSnapshotsPage() {
         <table className="w-full text-sm">
           <thead className="text-xs text-neutral-400">
             <tr className="border-b border-neutral-800">
-              <th className="px-3 py-3 text-left">snapshot</th>
-              <th className="px-3 py-3 text-left">logic</th>
-              <th className="px-3 py-3 text-left">reason</th>
-              <th className="px-3 py-3 text-left">git</th>
-              <th className="px-3 py-3 text-left">notes</th>
-              <th className="px-3 py-3 text-left">time</th>
+              <th scope="col" className="px-3 py-3 text-left">snapshot</th>
+              <th scope="col" className="px-3 py-3 text-left">logic</th>
+              <th scope="col" className="px-3 py-3 text-left">reason</th>
+              <th scope="col" className="px-3 py-3 text-left">git</th>
+              <th scope="col" className="px-3 py-3 text-left">notes</th>
+              <th scope="col" className="px-3 py-3 text-left">time</th>
             </tr>
           </thead>
 
