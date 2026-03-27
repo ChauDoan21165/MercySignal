@@ -57,20 +57,40 @@ There is also at least one guarded RPC-driven workflow around deploy snapshots:
 
 That means migration history and DB views are part of the product surface, not just backend plumbing.
 
-## Local development
+## Auth and Data Behavior
 
-### Requirements
+Mercy Signal is designed with a specific approach to authentication and data availability, especially during initial setup or in environments with incomplete configurations.
 
-- Node.js `>=20 <25`
-- npm `11.x` or compatible
+### Authentication Status
 
-### Install
+Auth plumbing exists, but **product auth is not finished**.
 
-```bash
-npm install
-```
+Current state:
 
-### Environment
+- middleware refreshes Supabase auth cookies
+- `/decisions` is protected by middleware
+- `/login` is intentionally a placeholder page
+- auth callback/bootstrap routes exist for transitional/dev flows
+
+Important nuance:
+
+- several live views depend on RLS and `auth.uid()`
+- until a real auth path is fully wired, some pages may show fallback or demo states instead of live rows
+
+### Failure-Soft Behavior
+
+Mercy Signal is intentionally built to **degrade safely** when setup is incomplete.
+
+Depending on environment and permissions, pages may:
+
+- show demo/example cards
+- display explanatory banners
+- fall back when RLS blocks live rows
+- remain inspectable even if some DB objects or auth flows are not ready
+
+That behavior is deliberate for operator orientation.
+
+## Required Environment Variables
 
 Create `.env.local` with the public Supabase values used by the app:
 
@@ -87,6 +107,20 @@ These are required by:
 
 If env vars are missing, middleware fails open instead of crashing.
 
+## Local development
+
+### Requirements
+
+- Node.js `>=20 <25`
+- npm `11.x` or compatible
+
+### Install
+
+```bash
+npm install
+```
+
+
 ### Start the app
 
 ```bash
@@ -97,34 +131,6 @@ Then open:
 
 - <http://localhost:3000>
 
-## Auth status
-
-Auth plumbing exists, but **product auth is not finished**.
-
-Current state:
-
-- middleware refreshes Supabase auth cookies
-- `/decisions` is protected by middleware
-- `/login` is intentionally a placeholder page
-- auth callback/bootstrap routes exist for transitional/dev flows
-
-Important nuance:
-
-- several live views depend on RLS and `auth.uid()`
-- until a real auth path is fully wired, some pages may show fallback or demo states instead of live rows
-
-## Failure-soft behavior
-
-Mercy Signal is intentionally built to **degrade safely** when setup is incomplete.
-
-Depending on environment and permissions, pages may:
-
-- show demo/example cards
-- display explanatory banners
-- fall back when RLS blocks live rows
-- remain inspectable even if some DB objects or auth flows are not ready
-
-That behavior is deliberate for operator orientation.
 
 ## Validation
 
