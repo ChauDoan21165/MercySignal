@@ -14,13 +14,15 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies, headers } from "next/headers";
 
+type CookiePair = { name: string; value: string };
+
 function mustGetEnv(name: string): string {
   const v = process.env[name];
   if (!v) throw new Error(`Missing env var: ${name}`);
   return v;
 }
 
-function parseCookieHeader(cookieHeader: string | null): Array<{ name: string; value: string }> {
+function parseCookieHeader(cookieHeader: string | null): CookiePair[] {
   if (!cookieHeader) return [];
 
   return cookieHeader
@@ -30,21 +32,23 @@ function parseCookieHeader(cookieHeader: string | null): Array<{ name: string; v
     .map((kv) => {
       const eq = kv.indexOf("=");
       if (eq === -1) return null;
+
       const name = kv.slice(0, eq).trim();
       const value = kv.slice(eq + 1).trim();
+
       if (!name) return null;
       return { name, value };
     })
-    .filter((x): x is { name: string; value: string } => !!x);
+    .filter((x): x is CookiePair => x !== null);
 }
 
-async function getCookieSnapshot(): Promise<Array<{ name: string; value: string }>> {
+async function getCookieSnapshot(): Promise<CookiePair[]> {
   // 1) Prefer cookies().getAll() if present
   try {
     const store = await cookies();
-    // guard for shapes where cookies() returns an object with getAll()
-    if (store && typeof (store as { getAll?: unknown }).getAll === "function") {
-      const all = (store as { getAll: () => Array<{ name: string; value: string }> }).getAll();
+
+    if (store && typeof store.getAll === "function") {
+      const all = store.getAll();
       return all.map((c) => ({ name: c.name, value: c.value }));
     }
   } catch {
@@ -54,7 +58,7 @@ async function getCookieSnapshot(): Promise<Array<{ name: string; value: string 
   // 2) Fallback: parse Cookie header
   try {
     const h = await headers();
-    const cookieHeader = typeof (h as { get?: unknown })?.get === "function" ? (h as { get: (k: string) => string | null }).get("cookie") : null;
+    const cookieHeader = h.get("cookie");
     return parseCookieHeader(cookieHeader);
   } catch {
     return [];
@@ -74,7 +78,8 @@ export async function createSupabaseServerClient() {
         return snapshot;
       },
       setAll() {
-        // No-op in Server Components (cookie writes must happen in route handlers/middleware).
+        // No-op in Server Components.
+        // Cookie writes must happen in route handlers, server actions, or middleware.
       },
     },
   });
